@@ -1,1247 +1,744 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>小黄人互动登录页</title>
-  <meta name="description" content="带有小黄人互动效果的网页登录界面示例" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ea">
+  <meta name="description" content="一个会跟着鼠标转眼睛的小黄人互动登录页。">
+  <title>小黄人互动登录</title>
   <style>
     :root {
-      --bg-1: #f4ead4;
-      --bg-2: #f6c75d;
-      --panel: rgba(255, 251, 241, 0.88);
-      --panel-line: rgba(102, 76, 18, 0.18);
-      --text: #2c2416;
-      --muted: #6c5b3f;
-      --accent: #1f5fd4;
-      --accent-strong: #1647a3;
-      --danger: #b4332b;
-      --shadow: 0 30px 90px rgba(93, 63, 9, 0.22);
-      --card-shadow: 0 16px 32px rgba(120, 88, 23, 0.14);
-      --radius: 28px;
-      --field-radius: 18px;
-      --goggle-metal: #bbc7d8;
-      --strap: #33425d;
-      --denim: #4d6ec7;
-      --denim-dark: #27448d;
-      --yellow: #f3d11e;
-      --yellow-deep: #e2b81a;
+      color-scheme: light;
+      --ink: #10284e;
+      --muted: #4e6077;
+      --paper: #fffdf7;
+      --blue: #1646d7;
+      --gold: #ffda53;
+      --line: #d8dce2;
+      --error: #a12729;
+      font-family: "Nunito", "Microsoft YaHei", "PingFang SC", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
+      min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
-      min-height: 100vh;
-      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.58), transparent 20%),
-        radial-gradient(circle at 85% 18%, rgba(255, 220, 120, 0.55), transparent 22%),
-        radial-gradient(circle at 80% 78%, rgba(247, 170, 87, 0.45), transparent 20%),
-        linear-gradient(135deg, #f9f0db 0%, #f5d469 42%, #eeb94f 100%);
-      overflow: hidden;
-    }
-
-    .stage {
-      position: relative;
-      min-height: 100vh;
-      padding: 28px;
+      padding: clamp(20px, 5vw, 64px);
       display: grid;
       place-items: center;
-    }
-
-    .scene {
-      position: relative;
-      width: min(1160px, 100%);
-      min-height: 700px;
-      border-radius: 36px;
-      overflow: hidden;
+      color: var(--ink);
       background:
-        linear-gradient(140deg, rgba(255, 253, 247, 0.5), rgba(255, 236, 181, 0.25)),
-        rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-      isolation: isolate;
+        radial-gradient(ellipse at 10% 95%, #ffe39980, transparent 55%),
+        radial-gradient(ellipse at 100% 5%, #e4edff, transparent 48%),
+        #f8f5ea;
     }
 
-    .scene::before,
-    .scene::after {
-      content: "";
-      position: absolute;
-      border-radius: 999px;
-      pointer-events: none;
-      filter: blur(10px);
-      opacity: 0.75;
-      z-index: 0;
-    }
-
-    .scene::before {
-      width: 360px;
-      height: 360px;
-      left: -70px;
-      top: -40px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
-    }
-
-    .scene::after {
-      width: 380px;
-      height: 380px;
-      right: -100px;
-      bottom: -110px;
-      background: radial-gradient(circle, rgba(244, 171, 92, 0.45), rgba(244, 171, 92, 0));
-    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    :focus-visible { outline: 3px solid #3266f1; outline-offset: 4px; }
 
     .layout {
-      position: relative;
-      z-index: 1;
+      width: min(1140px, 100%);
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      min-height: 700px;
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+      overflow: hidden;
+      border-radius: 32px;
+      border: 1px solid #fff;
+      background: var(--paper);
+      box-shadow: 0 30px 85px #19376822, 0 4px 12px #1937680e;
     }
 
     .playground {
       position: relative;
-      padding: 42px 36px;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      isolation: isolate;
       overflow: hidden;
+      min-block-size: 570px;
+      padding: 24px 22px;
       background:
-        linear-gradient(180deg, rgba(255, 248, 224, 0.58), rgba(255, 243, 203, 0.2)),
-        linear-gradient(120deg, rgba(255, 255, 255, 0.22), rgba(255, 219, 131, 0.18));
-      border-right: 1px solid rgba(157, 112, 24, 0.1);
+        radial-gradient(ellipse at 49% 28%, #3576ed, transparent 65%),
+        linear-gradient(155deg, #17399f 0%, #122a6f 63%, #101d4a 100%);
+    }
+
+    .playground::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 16px;
+      border: 1px solid #e7f4ff3b;
+      border-radius: 21px;
+      background-image: radial-gradient(#d1e7ff50 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: center;
+      mask-image: linear-gradient(#000, #0005 87%, #000);
+    }
+
+    .playground::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 55% -20% -24%;
+      background: radial-gradient(ellipse, #4279e9 0%, #1c44a2 46%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .cast {
+      position: relative;
+      container-type: inline-size;
+      width: min(100%, 575px);
+      aspect-ratio: 1.14;
+    }
+
+    .minion {
+      position: absolute;
+      left: calc(var(--x) * 1%);
+      bottom: calc(var(--floor) * 1cqi);
+      z-index: var(--layer);
+      width: calc(var(--width) * 1cqi);
+      height: calc(var(--height) * 1cqi);
+      transform: translateX(-50%);
+      --denim: #2b6fbd;
+      --denim-light: #569adb;
+    }
+
+    .tall { --x: 35; --floor: 24; --width: 23; --height: 52; --layer: 2; }
+    .slim { --x: 79; --floor: 27; --width: 19; --height: 46; --layer: 1; --denim: #255a9e; }
+    .wide { --x: 63; --floor: 9; --width: 31; --height: 36; --layer: 3; --denim: #2365ad; }
+    .short { --x: 19; --floor: 7; --width: 24; --height: 31; --layer: 4; --denim-light: #6aafe9; }
+
+    .shadow {
+      position: absolute;
+      z-index: -2;
+      inset: auto -10% -2% -10%;
+      height: 8%;
+      border-radius: 50%;
+      background: #07164287;
+      filter: blur(.8cqi);
+    }
+
+    .body {
+      position: absolute;
+      inset: 2% 0 9%;
+      border-radius: 49% 49% 35% 35% / 25% 25% 16% 16%;
+      background:
+        radial-gradient(ellipse at 30% 12%, #fff1a2 0%, transparent 39%),
+        linear-gradient(105deg, #f5b828, #ffda51 32%, #ffcf34 68%, #e49a1a 100%);
+      box-shadow: inset 0 0 0 .34cqi #81431250, inset -.65cqi -1cqi 2cqi #a75c163d;
+    }
+
+    .hair {
+      position: absolute;
+      left: 43%;
+      top: -4%;
+      width: 17%;
+      height: 10%;
+      color: #182137;
+      border-radius: 72% 20% 0 0;
+      border-top: .6cqi solid;
+      transform: rotate(-24deg);
+    }
+
+    .hair::after {
+      content: "";
+      position: absolute;
+      inset: 20% -40% 0 22%;
+      border-radius: 65% 35% 0 0;
+      border-top: .4cqi solid;
+      transform: rotate(46deg);
+    }
+
+    .slim .hair { left: 47%; transform: rotate(43deg); }
+    .wide .hair { left: 39%; top: -1%; transform: rotate(-12deg); }
+    .short .hair { left: 38%; width: 25%; }
+
+    .strap {
+      position: absolute;
+      inset: 25% 0 auto;
+      height: 9%;
+      border-block: .3cqi solid #172133;
+      border-radius: 15%;
+      background: linear-gradient(#3c4960, #182238);
+    }
+
+    .goggles {
+      position: absolute;
+      inset: 17% 4% auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .eye {
+      position: relative;
+      width: 51%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f0f8ff 5%, #a9bdd1 40%, #58667e 86%);
+      box-shadow: 0 .56cqi .6cqi #7b471e70, inset 0 0 0 .28cqi #314763;
+    }
+
+    .eye + .eye { margin-left: -3%; }
+    .slim .eye { width: 59%; }
+    .wide .eye { width: 42%; }
+    .wide .goggles, .short .goggles { top: 15%; }
+
+    .white {
+      position: absolute;
+      inset: 17%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 55% 63%, #fffdf7 55%, #d8cfb6);
+      box-shadow: 0 0 0 .3cqi #45556a, inset 0 .2cqi .45cqi #192e594a;
+    }
+
+    .pupil {
+      width: 52%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, #191c2a 38%, #7a4822 44%, #965c33 61%, #432923 71%);
+      transform: translate(var(--eye-x, 0%), var(--eye-y, 0%));
+      transition: transform 85ms ease-out;
+    }
+
+    .pupil::after {
+      content: "";
+      display: block;
+      width: 24%;
+      height: 24%;
+      margin: 16% 0 0 20%;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .mouth {
+      position: absolute;
+      top: 47%;
+      left: 35%;
+      width: 30%;
+      height: 10%;
+      border-radius: 18% 18% 60% 60% / 20% 20% 90% 85%;
+      background: radial-gradient(ellipse at 62% 100%, #e57b5a 28%, transparent 31%), #48251c;
+      overflow: hidden;
+      transform: rotate(var(--smile, -4deg));
+    }
+
+    .mouth::before {
+      content: "";
+      display: block;
+      width: 82%;
+      height: 31%;
+      margin-inline: auto;
+      border-radius: 0 0 .45cqi .45cqi;
+      background: #fff8e8;
+    }
+
+    .wide .mouth, .short .mouth { top: 51%; }
+    .wide .mouth { width: 34%; left: 33%; --smile: 4deg; }
+    .slim .mouth { width: 24%; left: 38%; --smile: 6deg; }
+    .short .mouth { width: 22%; left: 39%; }
+    .cast.is-laughing .mouth { animation: laugh 260ms ease-in-out 6 alternate; }
+    @keyframes laugh {
+      to { transform: rotate(var(--smile, -4deg)) scale(1.25, 1.45); }
+    }
+
+    .overalls {
+      position: absolute;
+      inset: 68% 2% 0;
+      border-radius: 0 0 35% 35% / 0 0 44% 44%;
+      background: linear-gradient(120deg, var(--denim-light), var(--denim) 64%, #133e77);
+      box-shadow: inset 0 -.6cqi 0 #0e2e573b, inset 0 0 0 .27cqi #16365e;
+    }
+
+    .overalls::before, .overalls::after {
+      content: "";
+      position: absolute;
+      top: -36%;
+      width: 14%;
+      height: 80%;
+      border-radius: .65cqi;
+      background: radial-gradient(circle at 50% 74%, #f8d76c 0 11%, #15345b 13% 17%, transparent 20%),
+        linear-gradient(var(--denim-light), var(--denim));
+      box-shadow: inset 0 0 0 .23cqi #16365e;
+    }
+
+    .overalls::before { left: 13%; transform: rotate(-25deg); }
+    .overalls::after { right: 13%; transform: rotate(25deg); }
+
+    .pocket {
+      position: absolute;
+      inset: 17% 35% 29%;
+      border: .22cqi dashed #cfedffb0;
+      border-radius: 10% 10% 41% 41%;
+      background: #1646794d;
+    }
+
+    .arm {
+      position: absolute;
+      z-index: -1;
+      top: 53%;
+      width: 14%;
+      height: 31%;
+      border-radius: 50% 50% 34% 34%;
+      background: linear-gradient(90deg, #d59620, #ffd145 62%, #edac1f);
+    }
+
+    .arm::after {
+      content: "";
+      position: absolute;
+      inset: auto -28% -5%;
+      height: 36%;
+      border-radius: 40% 60% 45% 48%;
+      background: linear-gradient(135deg, #4b5366, #1e2538 68%);
+      box-shadow: 0 0 0 .16cqi #142441;
+    }
+
+    .arm.left { left: -10%; transform: rotate(17deg); }
+    .arm.right { right: -10%; transform: rotate(-17deg); }
+    .short .arm.left { transform: rotate(24deg); }
+    .wide .arm.right { transform: rotate(-30deg); }
+
+    .boots {
+      position: absolute;
+      z-index: -1;
+      bottom: 0;
+      inset-inline: 18%;
+      height: 16%;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .boots span {
+      position: relative;
+      width: 37%;
+      background: #1a508b;
+      border-radius: .7cqi;
+    }
+
+    .boots span::after {
+      content: "";
+      position: absolute;
+      inset: auto -18% 0;
+      height: 56%;
+      border-radius: 66% 62% 25% 27%;
+      background: linear-gradient(155deg, #50596f, #182134 76%);
+      box-shadow: inset 0 -.4cqi #131b2c;
     }
 
     .bubble {
       position: absolute;
-      left: 110px;
-      top: 120px;
-      max-width: 290px;
-      padding: 14px 16px;
-      border-radius: 22px 22px 22px 8px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #6e1430;
-      font-weight: 700;
+      left: 50%;
+      bottom: calc(100% + 2cqi);
+      width: max-content;
+      max-width: min(250px, 64cqi);
+      margin: 0;
+      padding: 9px 14px;
+      transform: translateX(-50%);
+      font-size: clamp(.8125rem, 2.8cqi, .9375rem);
+      font-weight: 750;
+      text-align: center;
       line-height: 1.45;
-      box-shadow: 0 16px 32px rgba(94, 30, 44, 0.16);
-      transform-origin: left bottom;
-      opacity: 0;
-      transform: translateY(12px) scale(0.94);
-      transition: opacity 220ms ease, transform 220ms ease;
-      pointer-events: none;
-      z-index: 3;
+      color: #192f55;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 7px 16px #101d4a45;
     }
 
     .bubble::after {
       content: "";
       position: absolute;
-      left: 22px;
-      bottom: -11px;
-      width: 18px;
-      height: 18px;
-      background: inherit;
-      transform: rotate(45deg);
-      border-bottom-right-radius: 5px;
-    }
-
-    .bubble.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .orbit {
-      position: absolute;
-      left: 48%;
-      top: 56%;
-      width: min(44vw, 480px);
-      aspect-ratio: 1 / 1;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .ring {
-      position: absolute;
-      inset: 10%;
-      border-radius: 50%;
-      border: 1px dashed rgba(126, 96, 28, 0.16);
-      animation: ring-spin 18s linear infinite;
-    }
-
-    .spark {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.7);
-      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08);
-      animation: sparkle 4.5s ease-in-out infinite;
-    }
-
-    .spark.a { left: 8%; top: 25%; }
-    .spark.b { right: 12%; top: 13%; animation-delay: 1s; }
-    .spark.c { right: 18%; bottom: 14%; animation-delay: 1.8s; }
-    .spark.d { left: 13%; bottom: 20%; animation-delay: 2.6s; }
-
-    .minion-group {
-      position: absolute;
-      left: 53%;
-      top: 60%;
-      width: min(48vw, 540px);
-      height: 420px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .minion-wrap {
-      position: absolute;
-      width: 244px;
-      height: 344px;
-      pointer-events: none;
-      transform-origin: center bottom;
-      filter: drop-shadow(0 20px 26px rgba(96, 66, 10, 0.16));
-    }
-
-    .minion-wrap.laughing {
-      animation: laugh-shake 460ms ease-in-out 5;
-    }
-
-    .minion-wrap::after {
-      content: "";
-      position: absolute;
+      top: 100%;
       left: 50%;
-      bottom: 18px;
-      width: 94px;
-      height: 18px;
       transform: translateX(-50%);
-      border-radius: 50%;
-      background: rgba(120, 87, 18, 0.14);
-      filter: blur(4px);
-      z-index: -1;
-    }
-
-    .minion-wrap.front-left {
-      left: 12px;
-      bottom: 4px;
-      transform: scale(0.88);
-      z-index: 4;
-    }
-
-    .minion-wrap.back-left {
-      left: -34px;
-      bottom: 144px;
-      transform: scale(0.76);
-      opacity: 0.94;
-      z-index: 2;
-    }
-
-    .minion-wrap.back-right {
-      right: -28px;
-      bottom: 146px;
-      transform: scale(0.8);
-      opacity: 0.96;
-      z-index: 3;
-    }
-
-    .minion-wrap.front-right {
-      right: 6px;
-      bottom: -2px;
-      transform: scale(1);
-      z-index: 5;
-    }
-
-    .minion-wrap.tall .body {
-      height: 232px;
-      border-radius: 82px 82px 68px 68px;
-    }
-
-    .minion-wrap.tall .leg {
-      height: 98px;
-    }
-
-    .minion-wrap.short .body {
-      height: 194px;
-      top: 38px;
-      border-radius: 74px 74px 56px 56px;
-    }
-
-    .minion-wrap.short .arm {
-      top: 156px;
-    }
-
-    .minion-wrap.short .leg {
-      bottom: 32px;
-      height: 72px;
-    }
-
-    .minion-wrap.wide .body {
-      left: 32px;
-      width: 180px;
-    }
-
-    .minion-wrap.wide .strap {
-      width: 200px;
-    }
-
-    .minion-wrap.wide .goggles {
-      left: 34px;
-    }
-
-    .minion-wrap.wide .mouth {
-      left: 64px;
-    }
-
-    .minion-wrap.slim .body {
-      left: 52px;
-      width: 144px;
-    }
-
-    .minion-wrap.slim .strap {
-      left: -6px;
-      width: 156px;
-    }
-
-    .minion-wrap.slim .goggles {
-      left: 17px;
-      gap: 6px;
-    }
-
-    .minion-wrap.slim .mouth {
-      left: 47px;
-    }
-
-    .minion-wrap.slim .overalls .bib {
-      left: 40px;
-    }
-
-    .minion {
-      position: absolute;
-      inset: 0;
-    }
-
-    .hair {
-      position: absolute;
-      left: 92px;
-      top: 8px;
-      width: 58px;
-      height: 28px;
-    }
-
-    .hair span {
-      position: absolute;
-      bottom: 0;
-      width: 3px;
-      height: 22px;
-      background: #1a1615;
-      border-radius: 999px;
-      transform-origin: bottom center;
-    }
-
-    .hair span:nth-child(1) { left: 6px; transform: rotate(-36deg); }
-    .hair span:nth-child(2) { left: 27px; transform: rotate(-6deg); height: 26px; }
-    .hair span:nth-child(3) { left: 46px; transform: rotate(30deg); }
-
-    .body {
-      position: absolute;
-      left: 42px;
-      top: 24px;
-      width: 160px;
-      height: 216px;
-      background: linear-gradient(180deg, #fde54d 0%, var(--yellow) 52%, var(--yellow-deep) 100%);
-      border: 4px solid #292116;
-      border-radius: 78px 78px 62px 62px;
-      overflow: hidden;
-      box-shadow:
-        inset 0 -12px 0 rgba(145, 101, 10, 0.08),
-        0 14px 32px rgba(100, 72, 10, 0.18);
-    }
-
-    .body::before {
-      content: "";
-      position: absolute;
-      left: -12px;
-      top: 0;
-      width: 52px;
-      height: 100%;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
-      transform: skewX(-8deg);
-    }
-
-    .strap {
-      position: absolute;
-      left: -10px;
-      top: 68px;
-      width: 180px;
-      height: 16px;
-      background: var(--strap);
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
-    }
-
-    .goggles {
-      position: absolute;
-      left: 26px;
-      top: 42px;
-      display: flex;
-      gap: 10px;
-      z-index: 1;
-    }
-
-    .eye {
-      position: relative;
-      width: 49px;
-      height: 49px;
-      border-radius: 50%;
-      background: #fff;
-      border: 10px solid var(--goggle-metal);
-      box-shadow:
-        inset 0 0 0 2px rgba(0, 0, 0, 0.1),
-        0 3px 0 rgba(30, 35, 45, 0.16);
-      overflow: hidden;
-    }
-
-    .eye::before {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      box-shadow: inset 0 6px 10px rgba(96, 115, 150, 0.1);
-    }
-
-    .pupil {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 18px;
-      height: 18px;
-      margin-left: -9px;
-      margin-top: -9px;
-      border-radius: 50%;
-      background: #533617;
-      transform: translate3d(0, 0, 0);
-      transition: transform 90ms linear;
-    }
-
-    .pupil::after {
-      content: "";
-      position: absolute;
-      left: 4px;
-      top: 4px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
-    }
-
-    .mouth {
-      position: absolute;
-      left: 54px;
-      top: 120px;
-      width: 50px;
-      height: 24px;
-      border-bottom: 4px solid #3a2312;
-      border-radius: 0 0 38px 38px;
-      transition: transform 140ms ease, border-radius 140ms ease, height 140ms ease;
-    }
-
-    .mouth.smirk {
-      width: 56px;
-      height: 18px;
-      left: 49px;
-      border-bottom-width: 5px;
-      border-radius: 0 0 34px 26px;
-      transform: rotate(-6deg);
-    }
-
-    .mouth.gasp {
-      width: 24px;
-      height: 24px;
-      left: 68px;
-      border: 4px solid #3a2312;
-      border-radius: 50%;
-      background: rgba(125, 46, 46, 0.1);
-    }
-
-    .blush {
-      position: absolute;
-      top: 118px;
-      width: 20px;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(234, 144, 122, 0.35);
-      filter: blur(1px);
-    }
-
-    .blush.left { left: 28px; }
-    .blush.right { right: 28px; }
-
-    .overalls {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -2px;
-      height: 92px;
-      background: linear-gradient(180deg, #5c80da, var(--denim) 70%, var(--denim-dark));
-      border-top: 4px solid #292116;
-    }
-
-    .bib {
-      position: absolute;
-      left: 46px;
-      top: -15px;
-      width: 60px;
-      height: 58px;
-      border-radius: 16px 16px 10px 10px;
-      border: 4px solid #292116;
-      background: linear-gradient(180deg, #6d8be0, #5073cf);
-    }
-
-    .pocket {
-      position: absolute;
-      left: 12px;
-      bottom: 8px;
-      width: 28px;
-      height: 18px;
-      border: 3px solid #1f2c55;
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-    }
-
-    .strap-left,
-    .strap-right {
-      position: absolute;
-      top: -16px;
-      width: 18px;
-      height: 48px;
-      background: linear-gradient(180deg, #5f80d8, #4a6dc4);
-      border: 4px solid #292116;
-      border-radius: 12px;
-    }
-
-    .strap-left {
-      left: -10px;
-      transform: rotate(-20deg);
-    }
-
-    .strap-right {
-      right: -10px;
-      transform: rotate(20deg);
-    }
-
-    .button {
-      position: absolute;
-      top: 11px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #f4d673;
-      border: 2px solid #26334f;
-    }
-
-    .strap-left .button { right: 1px; }
-    .strap-right .button { left: 1px; }
-
-    .arm {
-      position: absolute;
-      top: 150px;
-      width: 74px;
-      height: 16px;
-      background: var(--yellow);
-      border: 4px solid #292116;
-      border-radius: 999px;
-      transform-origin: 10px center;
-      transition: transform 180ms ease;
-    }
-
-    .arm.left {
-      left: 4px;
-      transform: rotate(26deg);
-    }
-
-    .arm.right {
-      right: 0;
-      transform: rotate(-18deg);
-      transform-origin: 64px center;
-    }
-
-    .hand {
-      position: absolute;
-      top: -8px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #1d1716;
-    }
-
-    .arm.left .hand { left: -10px; }
-    .arm.right .hand { right: -10px; }
-
-    .leg {
-      position: absolute;
-      bottom: 24px;
-      width: 18px;
-      height: 86px;
-      background: #24252c;
-      border-radius: 999px;
-      transform-origin: top center;
-    }
-
-    .leg.left {
-      left: 92px;
-      transform: rotate(4deg);
-    }
-
-    .leg.right {
-      left: 130px;
-      transform: rotate(-6deg);
-    }
-
-    .shoe {
-      position: absolute;
-      bottom: -6px;
-      width: 48px;
-      height: 22px;
-      border-radius: 18px 18px 10px 10px;
-      background: #1c1b20;
-      box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .leg.left .shoe {
-      left: -14px;
-    }
-
-    .leg.right .shoe {
-      left: -16px;
+      border: 6px solid transparent;
+      border-top-color: white;
+      border-bottom: 0;
     }
 
     .panel {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 34px;
-      position: relative;
-    }
-
-    .login-card {
-      width: min(100%, 430px);
-      padding: 30px;
-      border-radius: 30px;
-      background: var(--panel);
-      border: 1px solid var(--panel-line);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 22px 54px rgba(77, 55, 15, 0.16);
-    }
-
-    .login-card h2 {
-      margin: 0;
-      font-size: 34px;
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-
-    .sub {
-      margin: 12px 0 26px;
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: 14px;
-    }
-
-    .field {
       display: grid;
-      gap: 9px;
-      margin-bottom: 16px;
+      align-items: center;
+      padding: clamp(32px, 5vw, 66px);
     }
 
-    .field label {
-      font-size: 14px;
-      font-weight: 700;
-      color: #533d16;
-    }
+    .login-card { width: min(100%, 365px); margin-inline: auto; }
+    h1 { margin: 0 0 10px; font-size: clamp(2.15rem, 4.7vw, 3.45rem); line-height: 1.12; letter-spacing: -.055em; }
+    .intro { margin: 0 0 32px; color: var(--muted); line-height: 1.55; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; margin-bottom: 8px; font-size: .9375rem; font-weight: 750; }
 
     .field input {
       width: 100%;
-      height: 52px;
-      border: 1px solid rgba(118, 84, 16, 0.16);
-      border-radius: var(--field-radius);
-      padding: 0 16px;
-      font-size: 15px;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.86);
-      outline: none;
-      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+      min-height: 54px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
     }
 
-    .field input:focus {
-      border-color: rgba(31, 95, 212, 0.6);
-      box-shadow: 0 0 0 5px rgba(31, 95, 212, 0.12);
-      transform: translateY(-1px);
+    .field input::placeholder { color: #607189; }
+    .field input:focus { outline: 2px solid #2459df; outline-offset: 1px; }
+    .field input[aria-invalid="true"] { border-color: var(--error); }
+    .password-control { position: relative; }
+    .password-control input { padding-right: 76px; }
+
+    .visibility {
+      position: absolute;
+      inset: 5px 5px 5px auto;
+      min-width: 60px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 8px;
+      background: #edf2ff;
+      color: #1740ac;
+      font-size: .875rem;
+      font-weight: 750;
     }
 
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 12px 0 18px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .remember {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .remember input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-
-    .link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .link:hover {
-      color: var(--accent-strong);
-    }
-
-    .action {
+    .primary {
       width: 100%;
-      height: 56px;
-      border: none;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #2c6cf1, #2351c8);
+      min-height: 54px;
+      margin-top: 4px;
+      border: 1px solid #113bbd;
+      border-radius: 12px;
+      padding: 12px 20px;
       color: #fff;
-      font-size: 16px;
+      background: var(--blue);
+      box-shadow: 0 6px 0 #102c8e;
       font-weight: 800;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 16px 28px rgba(35, 81, 200, 0.28);
-      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
     }
 
-    .action:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 34px rgba(35, 81, 200, 0.34);
-      filter: brightness(1.03);
-    }
-
-    .action:active {
-      transform: translateY(0);
-    }
-
-    .status {
-      min-height: 26px;
-      margin-top: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.5;
-    }
-
-    .status.error {
-      color: var(--danger);
-    }
-
-    .status.success {
-      color: #197247;
-    }
+    .primary:hover { background: #103ab9; }
+    .primary:active { transform: translateY(2px); box-shadow: 0 4px 0 #102c8e; }
+    .status { margin: 14px 0 0; color: var(--error); font-size: .875rem; line-height: 1.5; }
+    .status:empty { margin: 0; }
 
     .demo {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px dashed rgba(123, 91, 21, 0.18);
-      color: #664f1e;
-      font-size: 13px;
-      line-height: 1.65;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 30px;
+      padding: 14px 15px;
+      border-radius: 12px;
+      background: #fff1bd;
+      color: #4e3c16;
     }
 
-    .login-card.error {
-      animation: card-bump 420ms ease;
+    .demo p { margin: 0; font-size: .8125rem; line-height: 1.6; }
+    .demo strong { display: block; font-size: .875rem; }
+    .demo code { font-family: "IBM Plex Mono", Consolas, monospace; }
+    .fill, .back {
+      min-height: 44px;
+      padding: 7px 13px;
+      border: 1px solid #8a6c2c;
+      border-radius: 9px;
+      background: #fff8de;
+      color: #3d3018;
+      font-size: .875rem;
+      font-weight: 750;
+    }
+    .fill:hover, .back:hover { background: #fff; }
+
+    .result {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 24px;
+      min-height: min(625px, 78svh);
+      width: min(1140px, 100%);
+      padding: 28px;
+      border: 1px solid #fff;
+      border-radius: 32px;
+      text-align: center;
+      background:
+        repeating-conic-gradient(from -5deg at 50% 53%, #fff4b64f 0 15deg, transparent 15deg 30deg),
+        radial-gradient(ellipse, #fff38e, #ffc63d 70%);
+      box-shadow: 0 30px 85px #19376822;
     }
 
-    @keyframes ring-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    .result h1 { margin: 0; font-size: clamp(3.65rem, 12vw, 10rem); text-shadow: 0 .055em #fff3b4; }
+    .result h1:focus { outline: none; }
+
+    @media (max-width: 820px) {
+      body { padding: 16px; }
+      .layout { grid-template-columns: minmax(0, 1fr); max-width: 530px; border-radius: 24px; }
+      .playground { min-block-size: auto; padding: 19px 14px 3px; }
+      .playground::before { inset: 10px; border-radius: 15px; }
+      .cast { max-width: 430px; }
+      .panel { padding: 26px clamp(20px, 6vw, 40px) 29px; }
+      .login-card { width: 100%; }
+      .intro { margin-bottom: 21px; }
+      .demo { margin-top: 24px; }
     }
 
-    @keyframes sparkle {
-      0%, 100% { transform: scale(0.7); opacity: 0.4; }
-      50% { transform: scale(1.18); opacity: 1; }
-    }
-
-    @keyframes laugh-shake {
-      0% { margin-left: 0; transform: translateY(0) rotate(0deg); }
-      20% { margin-left: -8px; transform: translateY(-4px) rotate(-5deg); }
-      40% { margin-left: 8px; transform: translateY(4px) rotate(5deg); }
-      60% { margin-left: -6px; transform: translateY(2px) rotate(-4deg); }
-      80% { margin-left: 5px; transform: translateY(-3px) rotate(3deg); }
-      100% { margin-left: 0; transform: translateY(0) rotate(0deg); }
-    }
-
-    @keyframes card-bump {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      50% { transform: translateX(5px); }
-      75% { transform: translateX(-3px); }
-    }
-
-    @media (max-width: 980px) {
-      .stage {
-        padding: 16px;
-      }
-
-      .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .playground {
-        min-height: 540px;
-        border-right: none;
-        border-bottom: 1px solid rgba(157, 112, 24, 0.1);
-      }
-
-      .orbit {
-        width: min(78vw, 420px);
-        left: 56%;
-        top: 63%;
-      }
-
-      .minion-group {
-        left: 56%;
-        top: 66%;
-        width: min(82vw, 520px);
-      }
-
-      .bubble {
-        left: 96px;
-        top: 108px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      body {
-        overflow: auto;
-      }
-
-      .scene {
-        min-height: auto;
-      }
-
-      .playground {
-        padding: 24px 20px 320px;
-        min-height: 620px;
-      }
-
-      .panel {
-        padding: 20px;
-      }
-
-      .login-card {
-        padding: 24px 20px;
-      }
-
-      .title {
-        font-size: 40px;
-      }
-
-      .bubble {
-        left: 84px;
-        right: auto;
-        top: 104px;
-        max-width: 220px;
-      }
-
-      .orbit {
-        left: 58%;
-        top: auto;
-        bottom: -12px;
-        transform: translate(-50%, 0);
-      }
-
-      .minion-group {
-        left: 53%;
-        top: auto;
-        bottom: -12px;
-        width: 360px;
-        height: 356px;
-        transform: translateX(-50%);
-      }
-
-      .minion-wrap.front-left {
-        left: 18px;
-        bottom: 0;
-        transform: scale(0.66);
-      }
-
-      .minion-wrap.back-left {
-        left: -24px;
-        bottom: 112px;
-        transform: scale(0.58);
-      }
-
-      .minion-wrap.back-right {
-        right: -2px;
-        bottom: 116px;
-        transform: scale(0.62);
-      }
-
-      .minion-wrap.front-right {
-        right: 2px;
-        bottom: -8px;
-        transform: scale(0.76);
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .pupil { transition: none; }
+      .cast.is-laughing .mouth { animation: none; transform: rotate(var(--smile, -4deg)) scale(1.2); }
     }
   </style>
 </head>
 <body>
-  <main class="stage">
-    <section class="scene">
-      <div class="layout">
-        <section class="playground" aria-hidden="true">
-          <div class="bubble" id="bubble">哎呀，这密码也太好猜错了吧。</div>
-
-          <div class="orbit">
-            <div class="ring"></div>
-            <div class="spark a"></div>
-            <div class="spark b"></div>
-            <div class="spark c"></div>
-            <div class="spark d"></div>
+  <main class="layout" id="login">
+    <section class="playground" aria-hidden="true">
+      <div class="cast" id="cast">
+        <div class="minion slim">
+          <div class="shadow"></div>
+          <div class="arm left"></div><div class="arm right"></div>
+          <div class="boots"><span></span><span></span></div>
+          <div class="body">
+            <div class="hair"></div><div class="strap"></div>
+            <div class="goggles">
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
+            </div>
+            <div class="mouth"></div>
+            <div class="overalls"><div class="pocket"></div></div>
           </div>
-
-          <div class="minion-group" id="minionGroup">
-            <div class="minion-wrap short slim back-left">
-              <div class="minion">
-                <div class="hair"><span></span><span></span><span></span></div>
-                <div class="body">
-                  <div class="strap"></div>
-                  <div class="goggles">
-                    <div class="eye"><div class="pupil"></div></div>
-                    <div class="eye"><div class="pupil"></div></div>
-                  </div>
-                  <div class="blush left"></div>
-                  <div class="blush right"></div>
-                  <div class="mouth"></div>
-                  <div class="overalls">
-                    <div class="bib">
-                      <div class="strap-left"><div class="button"></div></div>
-                      <div class="strap-right"><div class="button"></div></div>
-                      <div class="pocket"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="arm left"><div class="hand"></div></div>
-                <div class="arm right"><div class="hand"></div></div>
-                <div class="leg left"><div class="shoe"></div></div>
-                <div class="leg right"><div class="shoe"></div></div>
-              </div>
+        </div>
+        <div class="minion tall">
+          <div class="shadow"></div>
+          <div class="arm left"></div><div class="arm right"></div>
+          <div class="boots"><span></span><span></span></div>
+          <div class="body">
+            <div class="hair"></div><div class="strap"></div>
+            <div class="goggles">
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
             </div>
-            <div class="minion-wrap tall back-right">
-              <div class="minion">
-                <div class="hair"><span></span><span></span><span></span></div>
-                <div class="body">
-                  <div class="strap"></div>
-                  <div class="goggles">
-                    <div class="eye"><div class="pupil"></div></div>
-                    <div class="eye"><div class="pupil"></div></div>
-                  </div>
-                  <div class="blush left"></div>
-                  <div class="blush right"></div>
-                  <div class="mouth"></div>
-                  <div class="overalls">
-                    <div class="bib">
-                      <div class="strap-left"><div class="button"></div></div>
-                      <div class="strap-right"><div class="button"></div></div>
-                      <div class="pocket"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="arm left"><div class="hand"></div></div>
-                <div class="arm right"><div class="hand"></div></div>
-                <div class="leg left"><div class="shoe"></div></div>
-                <div class="leg right"><div class="shoe"></div></div>
-              </div>
-            </div>
-            <div class="minion-wrap wide front-left">
-              <div class="minion">
-                <div class="hair"><span></span><span></span><span></span></div>
-                <div class="body">
-                  <div class="strap"></div>
-                  <div class="goggles">
-                    <div class="eye"><div class="pupil"></div></div>
-                    <div class="eye"><div class="pupil"></div></div>
-                  </div>
-                  <div class="blush left"></div>
-                  <div class="blush right"></div>
-                  <div class="mouth"></div>
-                  <div class="overalls">
-                    <div class="bib">
-                      <div class="strap-left"><div class="button"></div></div>
-                      <div class="strap-right"><div class="button"></div></div>
-                      <div class="pocket"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="arm left"><div class="hand"></div></div>
-                <div class="arm right"><div class="hand"></div></div>
-                <div class="leg left"><div class="shoe"></div></div>
-                <div class="leg right"><div class="shoe"></div></div>
-              </div>
-            </div>
-            <div class="minion-wrap tall front-right">
-              <div class="minion">
-                <div class="hair"><span></span><span></span><span></span></div>
-                <div class="body">
-                  <div class="strap"></div>
-                  <div class="goggles">
-                    <div class="eye"><div class="pupil"></div></div>
-                    <div class="eye"><div class="pupil"></div></div>
-                  </div>
-                  <div class="blush left"></div>
-                  <div class="blush right"></div>
-                  <div class="mouth"></div>
-                  <div class="overalls">
-                    <div class="bib">
-                      <div class="strap-left"><div class="button"></div></div>
-                      <div class="strap-right"><div class="button"></div></div>
-                      <div class="pocket"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="arm left"><div class="hand"></div></div>
-                <div class="arm right"><div class="hand"></div></div>
-                <div class="leg left"><div class="shoe"></div></div>
-                <div class="leg right"><div class="shoe"></div></div>
-              </div>
-            </div>
+            <div class="mouth"></div>
+            <div class="overalls"><div class="pocket"></div></div>
           </div>
-        </section>
-
-        <section class="panel">
-          <form class="login-card" id="loginCard" novalidate>
-            <h2>欢迎回来</h2>
-            <p class="sub">输入账号和密码继续登录。这个页面是纯前端演示版，已内置指定账号密码用于触发互动效果。</p>
-
-            <div class="field">
-              <label for="username">账号</label>
-              <input id="username" name="username" type="text" placeholder="请输入账号" autocomplete="username" />
+          <p class="bubble" id="bubble" hidden></p>
+        </div>
+        <div class="minion wide">
+          <div class="shadow"></div>
+          <div class="arm left"></div><div class="arm right"></div>
+          <div class="boots"><span></span><span></span></div>
+          <div class="body">
+            <div class="hair"></div><div class="strap"></div>
+            <div class="goggles">
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
             </div>
-
-            <div class="field">
-              <label for="password">密码</label>
-              <input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" />
+            <div class="mouth"></div>
+            <div class="overalls"><div class="pocket"></div></div>
+          </div>
+        </div>
+        <div class="minion short">
+          <div class="shadow"></div>
+          <div class="arm left"></div><div class="arm right"></div>
+          <div class="boots"><span></span><span></span></div>
+          <div class="body">
+            <div class="hair"></div><div class="strap"></div>
+            <div class="goggles">
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
+              <div class="eye"><div class="white"><div class="pupil"></div></div></div>
             </div>
-
-            <div class="row">
-              <label class="remember" for="remember">
-                <input id="remember" type="checkbox" />
-                <span>记住我</span>
-              </label>
-              <a class="link" href="javascript:void(0)">忘记密码</a>
-            </div>
-
-            <button class="action" type="submit">登 录</button>
-            <div class="status" id="status" aria-live="polite"></div>
-
-            <div class="demo">
-              初始账号：`xiaochunlin`<br />
-              初始密码：`123456`
-            </div>
-          </form>
-        </section>
+            <div class="mouth"></div>
+            <div class="overalls"><div class="pocket"></div></div>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <section class="panel" aria-labelledby="login-title">
+      <form class="login-card" id="loginForm" method="post" novalidate>
+        <h1 id="login-title">欢迎回来</h1>
+        <p class="intro">使用下方的演示账号登录。</p>
+        <div class="field">
+          <label for="username">账号</label>
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="请输入账号" required>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <div class="password-control" id="passwordControl">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+            <button class="visibility" id="visibility" type="button" aria-controls="password" aria-label="显示密码">显示</button>
+          </div>
+        </div>
+        <button class="primary" id="submitButton" type="submit" disabled>登录</button>
+        <p class="status" id="loginStatus" role="status"></p>
+        <noscript><p class="status">请启用 JavaScript 以体验登录互动。</p></noscript>
+        <div class="demo">
+          <p><strong>演示账号</strong><code id="demoUser">xiaochunlin</code> / <code id="demoPass">123456</code></p>
+          <button class="fill" id="fill" type="button">一键填入</button>
+        </div>
+      </form>
     </section>
   </main>
 
+  <main class="result" id="result" hidden>
+    <h1 id="resultTitle" tabindex="-1">傻狍子</h1>
+    <button class="back" id="back" type="button">返回登录</button>
+  </main>
+
   <script>
-    const minionGroup = document.getElementById("minionGroup");
-    const minionWraps = Array.from(document.querySelectorAll(".minion-wrap"));
-    const pupils = Array.from(document.querySelectorAll(".pupil"));
-    const mouths = Array.from(document.querySelectorAll(".mouth"));
-    const leftArms = Array.from(document.querySelectorAll(".arm.left"));
-    const rightArms = Array.from(document.querySelectorAll(".arm.right"));
+    const login = document.getElementById("login");
+    const form = document.getElementById("loginForm");
+    const cast = document.getElementById("cast");
     const bubble = document.getElementById("bubble");
-    const loginCard = document.getElementById("loginCard");
-    const status = document.getElementById("status");
     const username = document.getElementById("username");
     const password = document.getElementById("password");
+    const passwordControl = document.getElementById("passwordControl");
+    const visibility = document.getElementById("visibility");
+    const submitButton = document.getElementById("submitButton");
+    const feedback = document.getElementById("loginStatus");
+    const result = document.getElementById("result");
+    const resultTitle = document.getElementById("resultTitle");
+    const pupils = [...cast.querySelectorAll(".pupil")];
+    const demoUser = document.getElementById("demoUser").textContent;
+    const demoPass = document.getElementById("demoPass").textContent;
 
-    const mockAccount = {
-      username: "xiaochunlin",
-      password: "123456"
-    };
+    const privacyMessage = "你放心输入，我们不看";
+    const laughMessages = ["哈哈，密码和香蕉都拿错啦！", "嘿嘿，再试一次！", "哈哈，护目镜都笑歪了！"];
+    let pointer = null;
+    let eyeFrame = 0;
+    let privacy = false;
+    let bubbleTimer = 0;
+    let laughing = false;
+    let misses = 0;
 
-    const roastLines = [
-      "哈哈，这都能输错，我的护目镜都看乐了。",
-      "再试一次吧，四个小黄人一起记住了你还没记住。",
-      "密码方向不对，我们几个已经笑出声了。",
-      "你输错的速度，比我们转眼珠还快。"
-    ];
+    function updateEyes() {
+      eyeFrame = 0;
+      if (login.hidden) return;
 
-    const state = {
-      pointerX: window.innerWidth * 0.5,
-      pointerY: window.innerHeight * 0.5,
-      passwordMode: false,
-      laughTimer: null,
-      bubbleTimer: null
-    };
+      const directions = pupils.map((pupil) => {
+        if (privacy) return [-39, -16];
+        if (!pointer) return [0, 0];
 
-    function aimEyes() {
-      pupils.forEach((pupil) => {
-        const eyeOffset = state.passwordMode ? { x: -1, y: -0.15 } : getPointerVector(pupil);
-        const max = 8;
-        pupil.style.transform = "translate(" + (eyeOffset.x * max) + "px, " + (eyeOffset.y * max) + "px)";
+        const eye = pupil.parentElement.getBoundingClientRect();
+        const x = pointer.x - (eye.left + eye.width / 2);
+        const y = pointer.y - (eye.top + eye.height / 2);
+        const distance = Math.max(eye.width * 1.5, Math.hypot(x, y));
+        return [x / distance * 45, y / distance * 45];
+      });
+
+      pupils.forEach((pupil, index) => {
+        const [x, y] = directions[index];
+        pupil.style.setProperty("--eye-x", x + "%");
+        pupil.style.setProperty("--eye-y", y + "%");
       });
     }
 
-    function getPointerVector(pupil) {
-      const eye = pupil.parentElement;
-      const rect = eye.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = state.pointerX - cx;
-      const dy = state.pointerY - cy;
-      const len = Math.hypot(dx, dy) || 1;
-      return {
-        x: dx / len,
-        y: dy / len
-      };
+    function queueEyes() {
+      if (!eyeFrame) eyeFrame = requestAnimationFrame(updateEyes);
     }
 
-    function setExpression(mode) {
-      mouths.forEach((mouth) => {
-        mouth.className = "mouth";
-      });
-      if (mode === "smirk") {
-        mouths.forEach((mouth) => mouth.classList.add("smirk"));
-        leftArms.forEach((arm) => { arm.style.transform = "rotate(14deg)"; });
-        rightArms.forEach((arm) => { arm.style.transform = "rotate(-8deg)"; });
-      } else if (mode === "gasp") {
-        mouths.forEach((mouth) => mouth.classList.add("gasp"));
-        leftArms.forEach((arm) => { arm.style.transform = "rotate(36deg)"; });
-        rightArms.forEach((arm) => { arm.style.transform = "rotate(-32deg)"; });
-      } else {
-        leftArms.forEach((arm) => { arm.style.transform = "rotate(26deg)"; });
-        rightArms.forEach((arm) => { arm.style.transform = "rotate(-18deg)"; });
-      }
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" || login.hidden) return;
+      pointer = { x: event.clientX, y: event.clientY };
+      if (!privacy) queueEyes();
+    });
+    window.addEventListener("resize", queueEyes);
+    window.addEventListener("scroll", queueEyes, { passive: true });
+
+    function showBubble(message) {
+      bubble.textContent = message;
+      bubble.hidden = !message;
     }
 
-    function showBubble(text, tone) {
-      bubble.textContent = text;
-      bubble.style.color = tone === "success" ? "#16553d" : "#6e1430";
-      bubble.classList.add("show");
-      clearTimeout(state.bubbleTimer);
-      state.bubbleTimer = setTimeout(() => {
-        bubble.classList.remove("show");
-      }, 2400);
+    function setPrivacy(active) {
+      privacy = active;
+      if (!laughing) showBubble(active ? privacyMessage : "");
+      queueEyes();
     }
 
-    function setStatus(text, type) {
-      status.textContent = text;
-      status.className = "status " + (type || "");
-    }
-
-    function triggerLaugh() {
-      clearTimeout(state.laughTimer);
-      minionWraps.forEach((wrap) => wrap.classList.remove("laughing"));
-      void minionGroup.offsetWidth;
-      minionWraps.forEach((wrap) => wrap.classList.add("laughing"));
-      setExpression("smirk");
-      state.laughTimer = setTimeout(() => {
-        minionWraps.forEach((wrap) => wrap.classList.remove("laughing"));
-        if (state.passwordMode) {
-          setExpression("gasp");
-        } else {
-          setExpression("");
-        }
-      }, 2400);
-    }
-
-    function updatePasswordMode(active) {
-      state.passwordMode = active;
-      setExpression(active ? "gasp" : "");
-      aimEyes();
-    }
-
-    document.addEventListener("mousemove", (event) => {
-      state.pointerX = event.clientX;
-      state.pointerY = event.clientY;
-      if (!state.passwordMode) {
-        setExpression("");
-      }
-      aimEyes();
+    passwordControl.addEventListener("focusin", () => setPrivacy(true));
+    passwordControl.addEventListener("focusout", (event) => {
+      if (!passwordControl.contains(event.relatedTarget)) setPrivacy(false);
     });
 
-    username.addEventListener("focus", () => {
-      updatePasswordMode(false);
-      showBubble("我盯着你呢，账号别输错。");
+    function setPasswordVisibility(visible) {
+      password.type = visible ? "text" : "password";
+      visibility.textContent = visible ? "隐藏" : "显示";
+      visibility.setAttribute("aria-label", visible ? "隐藏密码" : "显示密码");
+    }
+
+    visibility.addEventListener("click", () => setPasswordVisibility(password.type === "password"));
+
+    function clearError() {
+      feedback.textContent = "";
+      username.removeAttribute("aria-invalid");
+      password.removeAttribute("aria-invalid");
+    }
+
+    function stopLaugh() {
+      clearTimeout(bubbleTimer);
+      laughing = false;
+      cast.classList.remove("is-laughing");
+      showBubble(privacy ? privacyMessage : "");
+    }
+
+    form.addEventListener("input", clearError);
+
+    document.getElementById("fill").addEventListener("click", () => {
+      clearError();
+      stopLaugh();
+      username.value = demoUser;
+      password.value = demoPass;
+      setPasswordVisibility(false);
+      submitButton.focus();
     });
 
-    password.addEventListener("focus", () => {
-      updatePasswordMode(true);
-      showBubble("你放心输入，我们不看");
-    });
-
-    password.addEventListener("blur", () => {
-      updatePasswordMode(false);
-    });
-
-    username.addEventListener("input", () => {
-      if (username.value.trim()) {
-        setExpression("");
-      }
-    });
-
-    loginCard.addEventListener("submit", (event) => {
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
+      clearError();
+
       const user = username.value.trim();
       const pass = password.value;
 
       if (!user || !pass) {
-        setStatus("账号和密码都要填，四个小黄人已经开始皱眉了。", "error");
-        showBubble("空着可不行，我们都没法笑话你。");
-        setExpression("gasp");
+        stopLaugh();
+        feedback.textContent = !user && !pass ? "请输入账号和密码。" : (!user ? "请输入账号。" : "请输入密码。");
+        if (!user) username.setAttribute("aria-invalid", "true");
+        if (!pass) password.setAttribute("aria-invalid", "true");
+        (!user ? username : password).focus();
         return;
       }
 
-      if (user === mockAccount.username && pass === mockAccount.password) {
-        document.body.innerHTML = ""
-          + "<main style='min-height:100vh;display:grid;place-items:center;"
-          + "background:radial-gradient(circle at 20% 20%, rgba(255,255,255,0.42), transparent 20%),"
-          + "linear-gradient(135deg,#ffe68a 0%,#f5c64d 45%,#eba52a 100%);"
-          + "font-family:\"Microsoft YaHei\",\"PingFang SC\",\"Segoe UI\",sans-serif;'>"
-          + "<div style='text-align:center;padding:32px;'>"
-          + "<div style='font-size:clamp(58px,12vw,160px);font-weight:900;letter-spacing:-0.08em;"
-          + "color:#3b2609;text-shadow:0 8px 22px rgba(255,255,255,0.28);'>傻狍子</div>"
-          + "</div></main>";
+      if (user === demoUser && pass === demoPass) {
+        stopLaugh();
+        setPasswordVisibility(false);
+        form.reset();
+        login.hidden = true;
+        result.hidden = false;
+        resultTitle.focus();
         return;
       }
 
-      const roast = roastLines[Math.floor(Math.random() * roastLines.length)];
-      setStatus(roast, "error");
-      showBubble(roast);
-      loginCard.classList.remove("error");
-      void loginCard.offsetWidth;
-      loginCard.classList.add("error");
-      triggerLaugh();
+      feedback.textContent = "账号或密码有误，请再试一次。";
+      password.setAttribute("aria-invalid", "true");
       password.value = "";
+      setPasswordVisibility(false);
+      laughing = true;
       password.focus();
+      showBubble(laughMessages[misses % laughMessages.length]);
+      misses += 1;
+      cast.classList.remove("is-laughing");
+      void cast.offsetWidth;
+      cast.classList.add("is-laughing");
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(stopLaugh, 1850);
     });
 
-    window.addEventListener("resize", aimEyes);
+    document.getElementById("back").addEventListener("click", () => {
+      result.hidden = true;
+      login.hidden = false;
+      username.focus();
+      queueEyes();
+    });
 
-    setExpression("");
-    aimEyes();
+    submitButton.disabled = false;
   </script>
 </body>
 </html>
